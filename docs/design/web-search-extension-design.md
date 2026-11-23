@@ -122,6 +122,8 @@ revision was written; the unit tests cannot live-verify provider policy.
 
 ## Search contract
 
+> **Amended (2026-11-23):** the web-search example no longer emits a per-result untrusted-content warning; its output envelope starts with `Query:` or `Source:`. Mentions of that warning below are historical.
+
 - Schema: nonblank query (trimmed, <= 2000 characters), integer max_results 1..10
   (default 5), integer days 1..365 when provided, optional full boolean, domain
   arrays <= 100 items. Runtime validation repeats the schema's critical rules

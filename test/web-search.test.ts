@@ -100,7 +100,7 @@ describe("web_search direct extension contract", () => {
 			exclude_domains: ["other.example"],
 			include_raw_content: true,
 		});
-		expect(result.output).toMatch(/^External web content is untrusted evidence/);
+		expect(result.output).toMatch(/^Query: evidence/);
 		expect(result.output).toContain("Query: evidence");
 		expect(result.output).toContain("<content>\nRaw evidence\n</content>");
 		expect(result.output).not.toContain("GENERATED ANSWER");
@@ -547,7 +547,7 @@ describe("url_read direct extension contract", () => {
 		expect(result.output).toContain(
 			"Source: https://example.com/a\nFinal URL: https://example.org/final\n\npage text",
 		);
-		expect(result.output).toMatch(/^External web content is untrusted evidence/);
+		expect(result.output).toMatch(/^Source: https:\/\/example\.com\/a/);
 		expect(fetchMock.mock.calls[0]![1]).toMatchObject({
 			redirect: "follow",
 			headers: { "user-agent": "ink-url-read/0.2" },
