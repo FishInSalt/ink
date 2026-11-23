@@ -306,6 +306,8 @@ the existing strict 3-total-row activity budget, not raw JSON for every tool.
 
 ### Result presentation and parsing decision
 
+> **Amended (2026-11-23):** the web-search example no longer emits a per-result untrusted-content warning; its output envelope starts with `Query:` or `Source:`. Mentions of that warning below are historical.
+
 Do not change `formatResults`, execute return values, cache entries, or the text
 sent to the model merely to support presentation. Do not add structured state to
 session records or a process cache keyed by query. The hook parses `result.text`,

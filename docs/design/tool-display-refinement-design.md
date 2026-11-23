@@ -105,6 +105,8 @@ Tests should obtain representative output through registered execute with a full
 
 ## 5. Extension-owned url_read presentation
 
+> **Amended (2026-11-23):** the web-search example no longer emits a per-result untrusted-content warning; its output envelope starts with `Query:` or `Source:`. Mentions of that warning below are historical.
+
 Register a separate `urlReadPresentation` from `_lib/presentation.mjs` on the existing url_read definition. No changes to execute, `htmlToText`, fetch, headers, redirects, content types, downloads, timeouts or limits. **Keep the user's requested local/private-network access policy exactly as it is.**
 
 Call hook: for available valid URL arguments return the readable URL summary and one argument field `{ label: "URL", value: url, consumes: ["url"] }`; unknown keys remain host-visible. Do not manufacture defaults. Unsafe/unavailable arguments return undefined; original snapshot remains inspectable. Prefer preserving original valid argument spelling for call display; apply strict display validation, do not silently rewrite raw arguments.

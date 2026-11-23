@@ -253,6 +253,8 @@ credential/config access or new I/O in any hook.
 
 ### Results
 
+> **Amended (2026-11-23):** the web-search example no longer emits a per-result untrusted-content warning; its output envelope starts with `Query:` or `Source:`. Mentions of that warning below are historical.
+
 Keep the conservative current envelope/parser validation. On accepted nonempty
 text use one source per semantic line: `Title — hostname` (URL.hostname, including
 subdomains; do not pretend to compute registrable domains). Original full URLs
