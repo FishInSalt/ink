@@ -146,7 +146,8 @@ document; the essentials:
   addresses and follows redirects. There is no SSRF isolation or
   private-network approval policy in this release — use only approved
   destinations. All returned web content is untrusted evidence, not
-  instructions; warnings are not an injection security boundary.
+  instructions: the tools add no instruction-hierarchy framing and do not
+  enforce it, so this is not an injection security boundary.
 
 ## Terminal presentation (summary)
 
