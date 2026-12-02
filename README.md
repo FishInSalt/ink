@@ -32,7 +32,8 @@ ink
 Verify a non-interactive install with `ink --version` (prints `Ink <version>`)
 or `ink --help`; for scripted one-shot use `ink -p "question"` prints the
 answer and exits. The registry package runs no install lifecycle scripts.
-Uninstall with `npm uninstall -g ink-agent`.
+Uninstall with `npm uninstall -g ink-agent`. For Node.js requirements and help with
+permission errors, see the [ink-agent installation guide](https://fishinsalt.github.io/ink/docs/cli.html).
 
 Or let npm infer the single `ink` executable from the explicit package:
 
@@ -138,6 +139,8 @@ subagent, a skill — install alongside.
 For the implementation principles behind Ink, read
 [Coding Agent 原理与实践](https://zheteng-garden.pages.dev/ink/), a Chinese
 technical blog series covering the agent loop, tools, sessions, and context.
+[Chapter 01 on the agent loop](https://zheteng-garden.pages.dev/posts/coding-agent-01-agent-loop/)
+follows a tool call from the model’s request until Ink returns the result.
 
 ## Platform support
 
