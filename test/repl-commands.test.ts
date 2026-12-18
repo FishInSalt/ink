@@ -102,26 +102,16 @@ async function makeGitRepo(args?: {
 }
 
 /** Signed local OIDC tokens and explicit UI seams; no real browser/network. */
-async function fakeCodexAuth(
-	ctx: CommandContext,
-	options: { hang?: boolean; delayTokenMs?: number } = {},
-): Promise<FakeCodexOidc> {
+async function fakeCodexAuth(ctx: CommandContext): Promise<FakeCodexOidc> {
 	const fake = new FakeCodexOidc();
 	await fake.start();
 	onTestFinished(() => fake.close());
-	if (options.delayTokenMs !== undefined)
-		fake.onToken = async () => {
-			await new Promise((resolve) => setTimeout(resolve, options.delayTokenMs));
-			return { body: await fake.tokens() };
-		};
 	ctx.codexLogin = {
 		authBaseUrl: fake.baseUrl,
 		callbackPort: 0,
-		openBrowser: options.hang
-			? () => undefined
-			: async (url) => {
-					await fetch(fake.callback(url));
-				},
+		openBrowser: async (url) => {
+			await fetch(fake.callback(url));
+		},
 		discoverModels: async () => ["account-z", "account-a"],
 	};
 	return fake;
@@ -2134,11 +2124,23 @@ describe("/think (#thinking-levels)", () => {
 		// Review P2 (batch B): aborting inside a fetch's network window used
 		// to surface as "login failed — This operation was aborted".
 		const env = await makeEnv();
-		await fakeCodexAuth(env.ctx, { delayTokenMs: 400 });
+		const fake = await fakeCodexAuth(env.ctx);
+		let cancelledDuringExchange = false;
 		env.ctx.onLongOpAbort = (controller) => {
-			if (controller !== null) setTimeout(() => controller.abort(), 150); // inside the fetch
+			if (controller === null) return;
+			fake.onToken = async () => {
+				// The request reached the server, but it has not sent the response yet.
+				const body = await fake.tokens();
+				if (!controller.signal.aborted) {
+					controller.abort();
+					cancelledDuringExchange = true;
+				}
+				return { body };
+			};
 		};
 		await dispatchCommand("/login openai-codex", env.ctx);
+		expect(fake.exchangeCount).toBe(1);
+		expect(cancelledDuringExchange).toBe(true);
 		expect(env.output()).not.toContain("Logged in");
 		expect(env.output()).not.toContain("failed"); // silent — mapped to Login cancelled
 		expect(env.output()).not.toContain("aborted");
@@ -2146,15 +2148,21 @@ describe("/think (#thinking-levels)", () => {
 	});
 
 	it("/login codex: Ctrl+C cancellation is silent (pi's Login cancelled); a server failure renders the error", async () => {
-		// cancellation: the machine aborts the registered controller — here the
-		// command path is exercised with a self-aborting one
 		const cancel = await makeEnv();
-		await fakeCodexAuth(cancel.ctx, { hang: true });
+		const fake = await fakeCodexAuth(cancel.ctx);
+		let outputAtCancel: string | undefined;
 		cancel.ctx.onLongOpAbort = (controller) => {
-			if (controller !== null) setTimeout(() => controller.abort(), 150);
+			if (controller === null) return;
+			// Simulate Ctrl+C at the browser prompt, before any callback.
+			cancel.ctx.codexLogin!.openBrowser = () => {
+				if (controller.signal.aborted) return;
+				outputAtCancel = cancel.output();
+				controller.abort();
+			};
 		};
 		await dispatchCommand("/login openai-codex", cancel.ctx);
-		expect(cancel.output()).toContain("waiting for browser authentication");
+		expect(outputAtCancel).toContain("waiting for browser authentication");
+		expect(fake.exchangeCount).toBe(0);
 		expect(cancel.output()).not.toContain("Logged in");
 		expect(cancel.output()).not.toContain("failed"); // silent cancel (pi)
 		expect(loadCodexCredential(cancel.ctx.authStorePath)).toBeNull();
