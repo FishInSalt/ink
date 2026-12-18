@@ -4,6 +4,13 @@ Ink has two read-only search tools. `grep` searches file contents with
 ripgrep; `find` searches file and directory names with fd. Both are preferred
 over running `grep`, `rg`, or `find` through the bash tool.
 
+The `bash` tool is non-interactive. Its standard input defaults to `/dev/null`,
+so `rg pattern` searches the working directory. Pipes and redirections still
+work: `git diff | rg pattern` searches only the diff, even if it is empty.
+If you generate a list of file arguments, skip `rg` when the list is empty.
+Otherwise `rg pattern $(git diff --name-only)` can search the entire working
+directory when there are no unstaged changes.
+
 ## Path handling
 
 The `path` argument accepts relative paths, `~` home paths, `@` prefixes, and

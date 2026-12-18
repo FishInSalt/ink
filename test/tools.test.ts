@@ -15,6 +15,19 @@ describe("bash tool", () => {
 		expect(result.output).toContain("hello-from-imp");
 	});
 
+	it("gives commands EOF when no input is supplied", async () => {
+		const result = await createBashTool().execute({ command: "cat", timeout: 2 }, noSignal);
+		expect(result.exitCode).toBe(0);
+		expect(result.output).toBe("(no output)");
+	});
+
+	it("preserves input from shell pipelines and here-documents", async () => {
+		const command = "printf 'piped\\n' | cat && cat <<'EOF'\nredirected\nEOF";
+		const result = await createBashTool().execute({ command, timeout: 2 }, noSignal);
+		expect(result.exitCode).toBe(0);
+		expect(result.output).toContain("piped\nredirected\n");
+	});
+
 	it("captures stderr and non-zero exit code", async () => {
 		const tool = createBashTool();
 		const result = await tool.execute({ command: "echo oops >&2; exit 3" }, noSignal);

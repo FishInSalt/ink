@@ -2,6 +2,7 @@ import { execFileSync, execSync } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
+import { createBashTool } from "../src/core/tools/bash.js";
 import { detectBinary } from "../src/core/tools/bin-detect.js";
 import { fdCapabilities } from "../src/core/tools/fd-capabilities.js";
 import { createFindTool } from "../src/core/tools/find.js";
@@ -40,6 +41,20 @@ beforeEach(async () => {
 	await mkdir(path.join(dir, ".svn"));
 	await writeFile(path.join(dir, ".svn", "probe.txt"), "vcs-svn-probe\n");
 	await writeFile(path.join(dir, ".git", "ink-probe.txt"), "vcs-git-probe\n");
+});
+
+it.skipIf(!hasRg)("bash: rg searches the working directory when no path is given", async () => {
+	const tool = createBashTool({ cwd: dir });
+	const result = await tool.execute({ command: "rg --no-config -n 'const needle'", timeout: 2 }, signal);
+	expect(result.exitCode).toBe(0);
+	expect(result.output).toContain("keep.ts:2:const needle = 1;");
+});
+
+it.skipIf(!hasRg)("bash: an empty pipe to rg never falls back to searching files", async () => {
+	const tool = createBashTool({ cwd: dir });
+	const result = await tool.execute({ command: ": | rg --no-config 'const needle'", timeout: 2 }, signal);
+	expect(result.exitCode).toBe(1);
+	expect(result.output).not.toContain("needle");
 });
 
 describe.skipIf(!hasRg)("grep tool (requires rg)", () => {
