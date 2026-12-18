@@ -17,8 +17,8 @@
  *  (e) structural parity per en↔zh pair (README pair + eleven docs): identical
  *      heading level sequences, byte-identical fenced code blocks including
  *      info strings, equal link-target multisets. The README pair allows
- *      exactly two documented differences — the language-switch lines and
- *      the language-home site links — and pins each side's exact target;
+ *      language-specific targets for the language switch, published home
+ *      page and installation guide, and pins each side's exact target;
  *  (f) anchors: every anchor link's anchor must be found among the heading
  *      slugs of its target's en counterpart (zh anchors are copied en
  *      slugs; the site builder re-slugs them by heading position, which
@@ -147,14 +147,16 @@ function removeOnce(list, value) {
 	return true;
 }
 
-// README pair: the only documented target differences — one language-switch
-// line and one language-home site link per side. Each exact target is
+// Each README links to its language switch, home page, and installation
+// guide in the appropriate language. Each exact target is
 // pinned here (a missing value fails), so drift on either side is loud.
 const README_ALLOWED = [
 	["en", "README.zh-CN.md"],
 	["zh", "README.md"],
 	["en", "https://fishinsalt.github.io/ink/"],
 	["zh", "https://fishinsalt.github.io/ink/zh/"],
+	["en", "https://fishinsalt.github.io/ink/docs/cli.html"],
+	["zh", "https://fishinsalt.github.io/ink/zh/docs/cli.html"],
 ];
 
 function compareParity(enFile, zhFile, label, allowed = null) {
