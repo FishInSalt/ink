@@ -539,17 +539,17 @@ describe("login dialog (#login-dialog)", () => {
 		expect(terminal.frameSince(closeMark)).not.toContain("Enter Z.AI API key"); // dialog gone
 	});
 
-	it("11. footer after login: refreshFooter ran (model segment intact)", async () => {
+	it("11. footer shows the current model after login succeeds", async () => {
 		const env = await fresh();
 		env.terminal.data("/login zai\r");
-		await settle();
+		await frameEventually(env, "Enter Z.AI API key", OAUTH_BUDGET);
+		const submitMark = env.terminal.writes.length;
 		env.terminal.data("sk-footer\r");
-		await settle();
+		// A footer rendered while the key is still being saved must not count.
+		await expect
+			.poll(() => env.terminal.frameSince(submitMark), { timeout: OAUTH_BUDGET })
+			.toMatch(/Saved API key for Z\.AI.*test-model ·/s);
 		expect(loadApiKey("zai", env.authPath)).toBe("sk-footer");
-		// runCommand's finally refreshes the footer — the model segment
-		// still renders post-login (the same-session footer line)
-		const frame = env.terminal.frameSince(0);
-		expect(frame).toContain("test-model ·");
 	});
 
 	it("7/15. /compact still takes the guarded state; fallback /login does too (no-dialog predicate)", async () => {
