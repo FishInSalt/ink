@@ -3,16 +3,11 @@
 Current contract: this file plus [`docs/design/ink-rename-design.md`](docs/design/ink-rename-design.md)
 r3 (its repository-name row was superseded by the executed rename — see
 [`docs/design/ink-first-publication-design.md`](docs/design/ink-first-publication-design.md) §14).
-The current published release is **`ink-agent@0.6.2`**, with the sole `ink`
-executable. Verification on 2026-11-12 confirmed npm `latest`, source `1a808ce`
-and the formal GitHub Latest `v0.6.2`. The tag workflow completed on attempt 1;
-registry artifact/signature/provenance and isolated installation checks passed.
-The [publication record](docs/design/release-0.6.2-preparation.md#publication)
-supersedes earlier preparation-time pending statements and records evidence,
-limits and the test-only hosted-CI follow-up. The release body matches the
-approved dated CHANGELOG notes. No global upgrade was performed or authorized
-by this record. Previous publication history remains below; new source changes
-belong under Unreleased, not in the already-published tag/version.
+The latest verified published version is **`ink-agent@0.6.3`**, with the sole
+`ink` executable. Read-only checks on 2026-12-18 confirmed npm `latest`,
+source `e970626` and the formal GitHub Latest `v0.6.3`. See the publication
+history below for the evidence and its limits. New changes belong under
+Unreleased, not in the already-published tag/version.
 The repository is **`FishInSalt/ink`** (renamed from `FishInSalt/imp`; old
 URLs redirect). Package metadata,
 lockfile (including its root package), app `VERSION`, and release tag must
@@ -20,9 +15,9 @@ agree. Never publish as `imp-agent` or plain `ink`, and never reuse `v0.1.0`.
 No publication, tag push, workflow dispatch, account configuration, or global
 installation is authorized by these instructions alone.
 
-The unpublished **`0.6.3` patch candidate** packages the Codex history fix.
-See the [preparation record](docs/design/release-0.6.3-preparation.md). `0.6.2`
-remains the latest published observation until the new release is verified.
+The unpublished **`0.6.4` patch candidate** includes the Bash stdin fix,
+bundled web search example update and documentation changes. See the
+[preparation record](docs/design/release-0.6.4-preparation.md).
 
 ## Historical capability: the legacy gate is retired
 
@@ -45,7 +40,7 @@ require their ordinary approvals. Preserve historical tags/workflow files and
 [`docs/design/publishing-design.md`](docs/design/publishing-design.md) is an archival design,
 not the current release procedure.
 
-## OIDC publication is live (through `0.6.2`)
+## OIDC publication is live (through `0.6.3`)
 
 The `latest` observations in the historical entries below describe each release's
 verification date; the current selection is stated above.
@@ -252,6 +247,15 @@ and limits are in the [publication record](docs/design/release-0.6.2-preparation
 No npm/tag/GitHub Release publication is pending. Do not rerun publication or
 move/reuse its tag/version; global installation remains a separate operation.
 
+`ink-agent@0.6.3` is published from `e970626`, the peeled target of annotated
+`v0.6.3`. The [release run](https://github.com/FishInSalt/ink/actions/runs/44220598017)
+succeeded on attempt 1. On 2026-12-18 the registry archive matched npm's
+SHA-512 integrity, and the formal [GitHub Release](https://github.com/FishInSalt/ink/releases/tag/v0.6.3)
+body matched the dated CHANGELOG notes. This corrects the pending status in the
+[preparation record](docs/design/release-0.6.3-preparation.md); it does not
+claim fresh signature or provenance verification. Do not reuse the version or
+tag or rerun publication.
+
 The binding must match `release.yml`: GitHub Actions, repository
 `FishInSalt/ink`, workflow filename `release.yml`, no environment. Ownership and
 publishability of `ink-agent` are established (registry presence is not
@@ -322,7 +326,7 @@ tests, design docs, or unexpected artifacts. Top-level English and zh-CN
 user documentation is intentionally shipped. It installs locally in a private
 temporary prefix with temporary HOME/cache, no credentials, no install
 scripts, and no network. It executes help and checks the exact CLI version
-(e.g. `Ink 0.6.3` for the current candidate), then checks npm-exec's single-bin
+(e.g. `Ink 0.6.4` for the current candidate), then checks npm-exec's single-bin
 inference against the **local tarball from a neutral cwd**. It never invokes
 `npx ink` or modifies
 shared dependencies. The optional cache source is read-only; missing cached
