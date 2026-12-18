@@ -101,3 +101,52 @@ local `--no-ff` merge to main. Check exact tree equality and ancestry.
    the change to `ink-agent` and its `ink` launcher under `/opt/homebrew`; no
    sudo, settings or credential changes. Recheck installed files, dependencies,
    executable resolution, version, help and non-interactive Bash behavior.
+
+## Hosted CI follow-up: login footer test
+
+Status: independent adversarial review approved the design before test changes.
+Branch: `fix/ci-login-footer-0.6.4` from `6d676fb`.
+
+The approved main push `77b78d4` → `6d676fb` completed. [Pages](https://github.com/FishInSalt/ink/actions/runs/50250326505)
+passed. [CI attempt 1](https://github.com/FishInSalt/ink/actions/runs/50250326985)
+passed on Linux Node 22.19.0 (6,285 passed, two skipped, packaging passed).
+On Node 24.24.0, 6,284 passed, two skipped and only the login footer test
+failed: `test/login-dialog.test.ts:548` read null instead of the fixture key.
+No rerun or tag push. This blocks publication.
+
+Case 11 relies on two fixed waits. The real key save requires a lock and an
+asynchronous write; a 30 ms delay plus four event-loop turns is no guarantee.
+Wait for the rendered Z.AI prompt with `frameEventually` as in case 10b.
+Mark the terminal output before submission. Use one bounded `expect.poll`
+for the saved status followed by the model segment in the subsequent output,
+including when both occur in the same terminal write. Both waits use the
+existing `OAUTH_BUDGET`. The status follows storage and dialog teardown.
+Keep the exact persisted-key assertion. Describe visible behavior, not an
+unobserved call to `refreshFooter`. Do not change production code, timeout
+settings, helpers, other cases, CI, dependencies, notes or packaged files.
+
+Use an isolated temporary test fixture with the real auth-store lock held
+past the fixed wait to check the old failure and the new success after release.
+Check that output with the model only before the saved status fails. Keep
+probes outside the repository; case 10b already covers lock contention.
+Run the login tests, full offline suite, typechecks, lint, clean build, package
+smoke and identity checks. Compare all 457 application files and modes to the
+reviewed manifest. Require independent implementation review before merging
+with `--no-ff`. Request a new exact-commit push and require both Linux jobs
+on that SHA. Reuse the successful Pages deployment only if every Pages input
+is unchanged. The separate release approvals above still apply.
+
+### Follow-up verification
+
+Only case 11 changed. In isolated probes a real lock held for 350 ms reproduced
+null at the old assertion; the revised case passed after the lock was released.
+A synthetic trace with the model only before the saved status failed as required.
+This demonstrates the race, not the exact cause of the hosted runner's delay.
+
+On macOS arm64 with Node 25.5.0, all 30 login tests and the full suite (191
+files, 6,287 tests, none skipped) passed. Typechecks, lint, clean build,
+identity, npm version, docs build and offline package smoke passed. The local
+archive has the same SHA-512 as above; all 457 file bodies and modes match
+the reviewed manifest, fresh build and isolated installation. Pages inputs
+are unchanged and all 26 generated site files are identical. A new main push
+and successful exact-commit Linux CI are still required.
