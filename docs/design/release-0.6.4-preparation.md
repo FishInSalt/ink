@@ -150,3 +150,53 @@ archive has the same SHA-512 as above; all 457 file bodies and modes match
 the reviewed manifest, fresh build and isolated installation. Pages inputs
 are unchanged and all 26 generated site files are identical. A new main push
 and successful exact-commit Linux CI are still required.
+
+## Hosted CI follow-up: Codex cancellation tests
+
+Status: independent adversarial review approved the design before test changes.
+Branch: `fix/ci-codex-cancel-0.6.4` from `139a0a3`.
+
+After independent review and owner approval, the footer correction was pushed
+to main. [CI attempt 1](https://github.com/FishInSalt/ink/actions/runs/50253913423)
+passed all 30 login-dialog tests on both runners. Node 24.24.0 passed 6,285
+with two skips and packaging passed. Node 22.19.0 passed 6,284 with two skips
+and one failure: `test/repl-commands.test.ts:2157` expected the browser-wait
+notice but got empty output. Pages was not triggered. No rerun or publication.
+
+Two adjacent fallback `/login` tests schedule cancellation 150 ms after the
+controller is registered. Storage, discovery and starting the callback listener
+all precede the browser notice. A slow start can cause cancellation before
+that notice, or let the mid-fetch test pass without a token request.
+
+Change only those two cases and their file-local fake setup. Remove the
+unused hang and token-delay options. Use the actual registered controller,
+never sleeps: abort in the fake opener after the browser notice without sending
+a callback, or in the fake token handler after receiving the request and before
+sending a normal response. Verify that the intended cancellation point ran
+with a live controller. Assert zero and one token exchanges respectively.
+Keep all checks for the waiting notice, silent cancellation, absent credentials
+and visible independent server failure. Assert outside hooks because opener
+errors can be swallowed. Keep the default local callback for other cases.
+Do not change production code, the shared fake, test timeouts, CI or packaging.
+
+In isolated scratch, delay discovery beyond 150 ms to check the old failure,
+the old mid-fetch false positive and both corrected cases. Use loopback and
+temporary stores only. Run targeted and full offline tests, local release gates,
+verify the original 457-file manifest and check unchanged Pages inputs. Require
+independent implementation review, `--no-ff` and a new exact main push approval.
+Both Linux jobs must pass on the new SHA before requesting separate tag approval.
+
+### Cancellation test results
+
+A 350 ms delay in the isolated discovery fixture reproduced the missing notice
+with the old timer. The old mid-fetch case passed despite zero exchanges.
+With the same delay, both revised cases passed: zero exchanges at the browser
+prompt, one during the token request. This verifies the race without claiming
+to identify the exact source of the delay on the hosted runner.
+
+On macOS arm64 with Node 25.5.0, all 151 targeted tests and the full suite
+(191 files, 6,287 passed, none skipped) passed. Typechecks, lint, clean build,
+identity, npm version, docs build and offline package smoke passed. The archive
+is byte-identical to the original candidate. All 457 file contents and modes
+matched the manifest, fresh build and isolated installation. Pages inputs and
+all 26 site files were unchanged. New exact-commit Linux CI is pending.
