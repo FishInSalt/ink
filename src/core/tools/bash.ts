@@ -90,7 +90,12 @@ export function createBashTool(options: BashToolOptions = {}): Tool {
 		presentation: bashPresentation,
 		promptSnippet:
 			"run shell commands — builds, tests, git; anything without a dedicated tool. Never interactive.",
-		description: `Execute a bash command in the working directory (${cwd}) and return stdout/stderr. Output is truncated per stream to the last ${MAX_LINES} lines or ${MAX_BYTES / 1024}KB (whichever hits first). Set a timeout in seconds for long-running commands. Avoid interactive commands (they hang until timeout).`,
+		description:
+			`Execute a bash command in the working directory (${cwd}) and return stdout/stderr. ` +
+			`Output is truncated per stream to the last ${MAX_LINES} lines or ${MAX_BYTES / 1024}KB (whichever hits first). ` +
+			"Set a timeout in seconds for long-running commands. Non-interactive: stdin defaults to /dev/null (EOF). " +
+			"Supply input with a pipe, redirection, or here-document. " +
+			"Guard against empty file lists: without paths or explicit input, rg searches the working directory.",
 		parameters: bashSchema,
 		async execute(args, signal): Promise<ToolExecuteResult> {
 			const command = String(args.command ?? "");
@@ -111,6 +116,8 @@ export function createBashTool(options: BashToolOptions = {}): Tool {
 				const child = spawn("/bin/bash", ["-c", command], {
 					cwd,
 					env: { ...process.env, INK: "1" },
+					// Even an ended pipe makes pathless rg search stdin instead of the working directory.
+					stdio: ["ignore", "pipe", "pipe"],
 					detached: process.platform !== "win32",
 				});
 				if (child.pid !== undefined) trackDetachedChildPid(child.pid);
