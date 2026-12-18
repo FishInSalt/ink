@@ -17,15 +17,25 @@
 
 ---
 
-## Pending patch candidate: Ink 0.6.3
+## Pending patch candidate: Ink 0.6.4
+
+- **Scope:** use `/dev/null` for non-interactive Bash stdin, preserve explicit
+  input, update the bundled web search example and improve bilingual docs.
+  No dependency, workflow, authentication, timeout or session format changes.
+- **Boundary:** see the [preparation record](docs/design/release-0.6.4-preparation.md).
+  Publication and the global installation are separate operations.
+
+## Latest published release: Ink 0.6.3
 
 - **Scope:** reviewed Codex cross-model history serialization fix and release
   metadata; no dependency, workflow, authentication or session format changes.
-- **Boundary:** see the [preparation record](docs/design/release-0.6.3-preparation.md)
-  for local validation and the separate external approval points. Preparation
-  does not publish the package or replace a global installation.
+- **Publication:** read-only checks on 2026-12-18 confirmed npm `latest`, the
+  peeled tag and registry `gitHead` at `e970626`, matching archive integrity,
+  successful release run `44220598017` and GitHub Latest with the exact dated
+  notes. This supersedes the [preparation record](docs/design/release-0.6.3-preparation.md)
+  on pending publication, without claiming a fresh cryptographic attestation check.
 
-## Latest published release: Ink 0.6.2
+## Previous published release: Ink 0.6.2
 
 - **Scope:** package the reviewed two original fixes and two error-handling
   follow-ups from main `2535855`; malformed-tail identity refusal is included
@@ -49,7 +59,7 @@
   Registry signatures, both attestations, seven negative controls, all 457
   application file bodies/modes and a fresh isolated offline installation with
   12 pinned production dependencies passed verification and independent review.
-  Formal GitHub Release v0.6.2 is Latest; its 1,739-byte body matches the approved
+  Formal GitHub Release v0.6.2 was Latest; its 1,739-byte body matches the approved
   notes. See the [publication record](docs/design/release-0.6.2-preparation.md#publication).
 - **Boundaries:** no publication remains pending; do not move/reuse the tag or
   rerun publication. No global upgrade occurred. This documentation-only record
@@ -76,7 +86,7 @@
   controls. The selective integration checked retained files/identities/digests,
   not fresh cryptographic verification, installer execution or old review
   approval timing. See the [historical publication record](docs/design/release-0.6.1-preparation.md#publication)
-  for evidence and limits; the current release remains 0.6.2. No global upgrade
+  for evidence and limits; the release at that time was 0.6.2. No global upgrade
   is claimed by this documentation batch.
 - **Boundaries:** each external action requires separate confirmation. The
   installed application cannot be replaced while a relevant Ink session is

@@ -8,6 +8,27 @@ their original release identity.
 
 ## [Unreleased]
 
+## [0.6.4] - 2026-12-18
+
+### Fixed
+
+- **Bash commands waiting for input.** The non-interactive Bash tool now
+  defaults to `/dev/null` instead of leaving an unused input pipe open.
+  Without paths or explicit input, `rg pattern` searches the working directory.
+  Pipes, redirections and here-documents still work, including empty pipes.
+
+### Changed
+
+- **Bundled web search example.** Remove the repeated external-content warning
+  from the `web_search` and `url_read` tool descriptions and new results. Saved
+  results with the old prefix still display correctly on replay. Web content
+  remains untrusted. Separately copied extensions are not updated automatically.
+
+### Documentation
+
+- Link to installation and agent-loop guides from both READMEs. Explain how
+  to avoid searching the entire working directory when a file list is empty.
+
 ## [0.6.3] - 2026-11-18
 
 ### Fixed

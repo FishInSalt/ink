@@ -32,6 +32,7 @@ ink
 用非交互方式验证安装是否成功：`ink --version`（输出 `Ink <版本号>`）或
 `ink --help`；脚本化的一次性调用用 `ink -p "问题"`，打印答案后退出。
 npm 包安装时不运行任何生命周期脚本。卸载用 `npm uninstall -g ink-agent`。
+Node.js 版本要求和安装时遇到权限错误的处理方法见 [ink-agent 安装指南](https://fishinsalt.github.io/ink/zh/docs/cli.html)。
 
 也可以让 npm 从明确的包名推断出唯一的 `ink` 可执行文件：
 
@@ -122,6 +123,8 @@ npm 包会随包发布这些文档；agent 会把自己的问题路由到文档�
 想了解 Ink 背后的实现原理，可以阅读中文技术博客系列
 [《Coding Agent 原理与实践》](https://zheteng-garden.pages.dev/ink/)，
 从源码理解 agent 循环、工具、会话与上下文。
+[第 01 篇《最小 Agent 与执行循环》](https://zheteng-garden.pages.dev/posts/coding-agent-01-agent-loop/)
+以读取 README 为例，讲解 Ink 如何执行工具调用，再把结果交回模型。
 
 ## 平台支持
 
